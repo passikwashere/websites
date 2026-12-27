@@ -18,8 +18,6 @@
   --color-sand: var(--sand);
   --color-tan: var(--tan);
   --color-clay: var(--clay);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
 }
 
 html {
@@ -30,11 +28,12 @@ html {
 body {
   background: var(--ink);
   color: var(--bone);
+  font-family: var(--font-archivo), sans-serif;
   overflow-x: clip;
 }
 
 .font-display {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-archivo), sans-serif;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -124,24 +123,61 @@ body::after {
 }
 
 /* ── Hero ── */
-@keyframes kenburns {
-  from { transform: scale(1.14); }
-  to   { transform: scale(1); }
+/* The name is set twice at the same spot: bone inside the photo, ink on the
+   light surface below. The V cut from the logo decides which one shows. */
+@property --cut {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
-.hero-img {
-  animation: kenburns 9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.hero {
+  --gutter: max(1.5rem, 2.8vw);
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: var(--bone);
 }
 
-@keyframes letterUp {
-  from { transform: translateY(105%); }
-  to   { transform: translateY(0); }
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    50% calc(100% - 12vw - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
 }
 
-.hero-letter {
-  display: inline-block;
-  transform: translateY(105%);
-  animation: letterUp 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.hero-name {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 3.2vw;
+  margin-left: -0.065em;
+  font-family: var(--font-wordmark), sans-serif;
+  font-size: calc((100vw - 2 * var(--gutter)) / 4.4);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.74;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero {
+      animation: crossfade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70svh;
+    }
+  }
+}
+
+@keyframes crossfade {
+  to { --cut: 20vw; }
 }
 
 @keyframes fadeIn {
@@ -237,7 +273,7 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::after, .hero-img, .marquee-track, .scroll-line { animation: none; }
-  .hero-letter, .fade-in { animation-duration: 0.01s; animation-delay: 0s !important; }
+  body::after, .marquee-track, .scroll-line { animation: none; }
+  .fade-in { animation-duration: 0.01s; animation-delay: 0s !important; }
   .reveal, .reveal-img > * { transition: none; opacity: 1; transform: none; clip-path: none; }
 }

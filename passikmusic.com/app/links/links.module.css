@@ -1,0 +1,183 @@
+.page {
+  min-height: 100svh;
+  background: var(--bone);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* No moving film grain on this page */
+:global(body):has(.page)::after {
+  display: none;
+}
+
+/* Same idea as the home hero: the name is set twice, the logo's V cut decides
+   which one shows. Sized by the photo column (cqw), not the window. */
+.hero {
+  container-type: inline-size;
+  position: relative;
+  height: 48svh;
+  min-height: 19rem;
+  overflow: hidden;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12cqw), 0 100%);
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--ink), transparent 65%);
+}
+
+.image {
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: grayscale(1) sepia(0.28) contrast(1.08);
+}
+
+.name {
+  position: absolute;
+  left: 5cqw;
+  bottom: 3.2cqw;
+  margin-left: -0.065em;
+  font-family: var(--font-wordmark), sans-serif;
+  font-size: calc(90cqw / 4.4);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.74;
+  white-space: nowrap;
+}
+
+.photo .name {
+  z-index: 1;
+  color: var(--bone);
+}
+
+.content {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.25rem 5vw 2.5rem;
+}
+
+.tagline {
+  font-size: 1.125rem;
+}
+
+.latest,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.latest {
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--ink);
+  color: var(--bone);
+}
+
+.label {
+  display: block;
+  font-family: var(--font-wordmark), sans-serif;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.meta {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--tan);
+}
+
+.play {
+  flex: none;
+  width: 1.4rem;
+  color: var(--sand);
+}
+
+.list {
+  margin-top: 0.5rem;
+}
+
+.row {
+  min-height: 3.75rem;
+  padding-inline: 1.25rem;
+  border-bottom: 1px solid var(--tan);
+}
+
+.icon {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.symbol {
+  flex: none;
+  width: 1.4rem;
+  height: auto;
+}
+
+.latest:active,
+.row:active {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--sand);
+  }
+
+  .latest:hover .play {
+    color: var(--bone);
+  }
+}
+
+.latest:focus-visible,
+.row:focus-visible,
+.booking a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.booking {
+  margin-top: 1.25rem;
+}
+
+.booking a {
+  display: inline-block;
+  padding-block: 0.6rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@media (min-width: 900px) {
+  .page {
+    display: grid;
+    grid-template-columns: 55fr 45fr;
+  }
+
+  .hero {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+
+  .content {
+    width: 100%;
+    align-self: center;
+    padding: 3rem 3.5vw;
+  }
+}
