@@ -48,3 +48,5 @@ export const socials = [
   { name: "Facebook", url: "https://facebook.com/passikdj" },
 ];
 
+// Shown on the links page only
+export const FERNWEH_YOUTUBE = "https://www.youtube.com/@fernweh.official";

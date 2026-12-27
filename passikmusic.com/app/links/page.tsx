@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import type { IconType } from "react-icons";
 import { FaApple, FaFacebookF, FaInstagram, FaSoundcloud, FaSpotify, FaYoutube } from "react-icons/fa6";
-import { BOOKING_EMAIL, liveSets, socials } from "@/lib/site";
+import { BOOKING_EMAIL, FERNWEH_YOUTUBE, liveSets, socials } from "@/lib/site";
 import styles from "./links.module.css";
 
 export const metadata: Metadata = {
@@ -19,10 +19,11 @@ export const metadata: Metadata = {
 };
 
 // Order on the page. URLs come from lib/site.ts.
-const order: [name: string, icon: IconType][] = [
+const links: [name: string, icon: IconType, url?: string][] = [
   ["Spotify", FaSpotify],
   ["Instagram", FaInstagram],
   ["YouTube", FaYoutube],
+  ["Fernweh YouTube", FaYoutube, FERNWEH_YOUTUBE],
   ["Apple Music", FaApple],
   ["SoundCloud", FaSoundcloud],
   ["Facebook", FaFacebookF],
@@ -64,12 +65,12 @@ export default function Links() {
         </a>
 
         <ul className={styles.list}>
-          {order.map(([name, Icon]) => {
-            const social = socials.find((s) => s.name === name);
+          {links.map(([name, Icon, ownUrl]) => {
+            const url = ownUrl ?? socials.find((s) => s.name === name)?.url;
             return (
-              social && (
+              url && (
                 <li key={name}>
-                  <a href={social.url} className={styles.row}>
+                  <a href={url} className={styles.row}>
                     <span className={styles.label}>{name}</span>
                     <Icon aria-hidden="true" className={styles.icon} />
                   </a>
