@@ -1,21 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const unbounded = localFont({
-  src: [
-    { path: "./fonts/Unbounded-Light.ttf", weight: "300", style: "normal" },
-    { path: "./fonts/Unbounded-ExtraBold.ttf", weight: "800", style: "normal" },
-  ],
-  variable: "--font-display",
+const archivo = Archivo({
+  subsets: ["latin"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-body",
+// Only for the PASSIK wordmark in the hero and the links page
+const wordmark = localFont({
+  src: "./fonts/Unbounded-ExtraBold.ttf",
+  weight: "800",
+  variable: "--font-wordmark",
   display: "swap",
 });
 
@@ -38,8 +36,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${unbounded.variable} ${inter.variable}`}>
-      <body className="font-[family-name:var(--font-body)] antialiased">{children}</body>
+    <html lang="en" className={`${archivo.variable} ${wordmark.variable}`}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
