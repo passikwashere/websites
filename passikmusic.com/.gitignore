@@ -42,3 +42,7 @@ next-env.d.ts
 
 # raw source material (videos, print-res photos) — not deployed
 /_source
+
+# shop test orders and installers: customer data and builds never go into this public repo
+/data
+*.zip

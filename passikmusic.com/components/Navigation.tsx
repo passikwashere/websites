@@ -2,16 +2,23 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useBasket } from "@/lib/basket";
+import { shopOpen } from "@/lib/shop";
 
 const links = [
-  { href: "#sets", label: "Sets" },
-  { href: "#about", label: "About" },
-  { href: "#gallery", label: "Gallery" },
+  { href: "/#sets", label: "Sets" },
+  { href: "/#about", label: "About" },
+  { href: "/#gallery", label: "Gallery" },
+  ...(shopOpen ? [{ href: "/shop", label: "Shop" }] : []),
 ];
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const inShop = usePathname().startsWith("/shop");
+  const { count } = useBasket();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
@@ -35,29 +42,42 @@ export default function Navigation() {
         }`}
       >
         <div className="mx-auto max-w-[1600px] px-6 md:px-10 h-16 md:h-20 flex items-center justify-between">
-          <a href="#top" className="flex items-center gap-3" aria-label="PASSIK — home">
+          <Link href="/#top" className="flex items-center gap-3" aria-label="PASSIK, home">
             <Image src="/images/symbol-white.png" alt="" width={40} height={52} className="h-6 w-auto opacity-90" />
             <span className="font-display text-[13px] tracking-[0.25em] text-bone">PASSIK</span>
-          </a>
+          </Link>
 
-          <div className="hidden md:flex items-center gap-10">
+          <div className="hidden md:flex items-center gap-5 lg:gap-10">
             {links.map((l) => (
-              <a
+              <Link
                 key={l.href}
                 href={l.href}
                 className="text-[11px] tracking-[0.3em] uppercase text-bone/55 hover:text-bone transition-colors duration-500"
               >
                 {l.label}
-              </a>
+              </Link>
             ))}
-            <a
-              href="#booking"
+            {inShop && (
+              <Link
+                href="/shop/basket"
+                className="text-[11px] tracking-[0.3em] uppercase text-bone/55 hover:text-bone transition-colors duration-500"
+              >
+                Basket{count > 0 && ` (${count})`}
+              </Link>
+            )}
+            <Link
+              href="/#booking"
               className="text-[11px] tracking-[0.3em] uppercase text-ink bg-sand hover:bg-bone px-6 py-3 transition-colors duration-500"
             >
               Booking
-            </a>
+            </Link>
           </div>
 
+          {inShop && (
+            <Link href="/shop/basket" className="md:hidden ml-auto mr-2 h-11 px-3 inline-flex items-center text-sm text-bone">
+              Basket{count > 0 && ` (${count})`}
+            </Link>
+          )}
           <button
             onClick={() => setMenuOpen((o) => !o)}
             className="md:hidden relative w-10 h-10 flex flex-col items-center justify-center gap-[6px]"
@@ -75,8 +95,8 @@ export default function Navigation() {
           menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       >
-        {[...links, { href: "#booking", label: "Booking" }].map((l, i) => (
-          <a
+        {[...links, { href: "/#booking", label: "Booking" }].map((l, i) => (
+          <Link
             key={l.href}
             href={l.href}
             onClick={() => setMenuOpen(false)}
@@ -88,7 +108,7 @@ export default function Navigation() {
             }}
           >
             {l.label}
-          </a>
+          </Link>
         ))}
         <a href="mailto:hello@passikmusic.com" className="mt-12 text-xs tracking-[0.25em] uppercase text-tan">
           hello@passikmusic.com

@@ -25,6 +25,18 @@ Locally: http://links.localhost:3000. The top entry is always the first item of 
 Without the key the form shows an error with a mailto fallback.
 
 
+## Shop
+`/shop` lists the products, `/shop/subchain` is the plugin page, then basket, order and download under `/shop/basket` and `/shop/order/<key>`.
+
+**The live site hides it.** There is no payment provider yet, so in a production build every shop page answers 404 and the menu has no Shop link. `npm run dev` shows it. To look at a production build: `NEXT_PUBLIC_SHOP_PREVIEW=1 npm run build && npm start`.
+
+- New product: an entry in `lib/shop.ts` (name, price, version, picture) and a page in `app/shop/<slug>/page.tsx`. List, basket and orders pick it up from there.
+- Price and currency: `lib/shop.ts`.
+- Downloads: `SHOP_DOWNLOADS` in `.env.local` is the folder with the installers, named `<name> <version>.zip`. They stay out of this public repo.
+- Orders are test orders without payment, saved in `data/orders.json` (gitignored). No email is sent.
+
+Before selling: payment provider, a database and file storage (Vercel keeps no files), the legal texts in `terms`, `privacy` and `imprint` (drafts with `[placeholders]`), Apple notarisation of the installer, JUCE licence.
+
 ## Source material
 `_source/` holds the raw press kit (videos, print-res photos, logos, bio PDF) and is gitignored.
 Web versions are in `public/images/`.
