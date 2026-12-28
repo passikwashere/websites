@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #0b0a08;
+  --color-bone: #ede6d9;
+  --color-sand: #d9ccb4;
+  --color-tan: #b8a584;
+  --color-line: #35312a;
+  --font-display: var(--font-unbounded), sans-serif;
+  --font-body: var(--font-archivo), sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-ink);
+  }
+
+  body {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  a[href],
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sand);
+    outline-offset: 4px;
+  }
+
+  ::selection {
+    background: var(--color-sand);
+    color: var(--color-ink);
+  }
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* The word stands on the top edge of the photo below it.
+   0.7em is the cap height of Unbounded, so the box ends at the baseline. */
+.horizon {
+  --gutter: 2.5rem;
+  /* FERNWEH and CONTACT are at most 6.35em wide */
+  font-size: calc((100vw - var(--gutter)) / 6.37);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.7;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .horizon {
+    --gutter: 5rem;
+  }
+}
+
+dialog.player {
+  width: min(100vw - 2rem, 1400px, (100svh - 9rem) * 16 / 9);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-bone);
+}
+
+dialog.player::backdrop {
+  background: rgb(11 10 8 / 0.96);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
