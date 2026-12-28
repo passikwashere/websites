@@ -1,4 +1,5 @@
 import { bands, beatSeconds, evaluate, load, lossAbove, measure, tableOf, templates, type BassName, type Collision, type Point, type Sound } from './sound';
+import { drawSpectrum, settle, spectrumAt, spectrumOfBeat } from './spectrum';
 
 type Mode = "off" | "one" | "three";
 type Place = { x: number; y: number };
@@ -7,11 +8,11 @@ type Place = { x: number; y: number };
 export function mountDemo(root: HTMLElement) {
   const find = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const all = (selector: string) => root.querySelectorAll<HTMLElement>(selector);
-  const canvas = find<HTMLCanvasElement>('canvas'), stage = find('.stage'), handles = find('.handles');
+  const canvas = find<HTMLCanvasElement>('.stage canvas'), spectrum = find<HTMLCanvasElement>('.spectrum canvas'), stage = find('.stage'), handles = find('.handles');
   const playButton = find<HTMLButtonElement>('.play'), readout = find('.readout'), note = find('.curve-note'), problem = find('.problem');
   const font = `500 13px ${getComputedStyle(root).fontFamily}`;
   const leaving = new AbortController(), { signal } = leaving;
-  const colours = { kick: '#ede6d9', bass: '#7FB2D6', line: '#B4DAF2', red: '#FF4B2B', grid: '#24211c', text: '#b8a584', glass: '#0b0a08' };
+  const colours = { kick: '#f3f0e9', bass: '#7fb2d6', line: '#b4daf2', red: '#ff4b2b', grid: '#2b3134', text: '#9aa1a5', glass: '#0b0d0e' };
 
   // Every band has its own curve. With one band, the low curve moves the whole bass.
   // It starts on the mids: small speakers hardly play the sub, so changing its curve there sounds like nothing.
@@ -19,6 +20,7 @@ export function mountDemo(root: HTMLElement) {
   let band = 1, mode: Mode = 'three', bass: BassName = 'rolling', playhead = -1, active = -1, hot = -1;
   let shapes: Sound | undefined, results: Collision[] | undefined, sound: Sound | undefined;
   let context: AudioContext | undefined, player: AudioWorkletNode | undefined, isPlaying = false, starting = false;
+  let tables: Float32Array[] | null = null, levels: Float32Array | undefined;
   const curveOf = (b: number) => curves[mode === 'one' ? 0 : b];
   const pointsNow = () => curveOf(band).points;
 
@@ -37,7 +39,11 @@ export function mountDemo(root: HTMLElement) {
     plot = { x: left, y: 24, w: box.width - left - (narrow ? 20 : 28), h: box.height - 58 };
     placeHandles();
     draw();
+    drawBands();
   }
+
+  /** The names stand above the spectrum. On a phone they need two lines. */
+  const drawBands = () => drawSpectrum(spectrum, levels, shapes?.rate ?? 44100, band, font, size.width < 640 ? 58 : 38);
 
   function draw() {
     const g = canvas.getContext('2d')!, { x, y, w, h } = plot, bottom = y + h, narrow = size.width < 640;
@@ -102,30 +108,32 @@ export function mountDemo(root: HTMLElement) {
   const thumbnail = (points: Point[]) => Array.from({ length: 49 }, (_, k) => `${k ? 'L' : 'M'}${(2 + k / 48 * 56).toFixed(1)} ${(26 - evaluate(points, k / 48) * 22).toFixed(1)}`).join('');
 
   function update() {
-    const tables = bands.map((_, b) => tableOf(curveOf(b).points)), on = mode !== 'off';
+    const open = bands.map((_, b) => tableOf(curveOf(b).points)), on = mode !== 'off';
+    tables = on ? open : null;
     const loaded = shapes;
     if (loaded) {
-      results = bands.map((_, b) => measure(loaded, bass, on ? tables[b] : null, b));
-      const ms = Math.round(results[band].milliseconds), loss = lossAbove(loaded, bass, tables).toFixed(1);
+      results = bands.map((_, b) => measure(loaded, bass, on ? open[b] : null, b));
+      const ms = Math.round(results[band].milliseconds), loss = lossAbove(loaded, bass, open).toFixed(1);
+      if (playhead < 0) levels = spectrumOfBeat(loaded, bass, tables);
       readout.textContent = ms === 0 ? `${bands[band].name} band: no collision left` : `${bands[band].name} band: colliding for ${ms} ms per beat`;
       readout.classList.toggle('is-red', ms > 0);
       note.textContent = !on ? 'The bass plays without a curve'
         : mode === 'one' ? `One curve for the whole bass: above 150 Hz it loses ${loss} dB`
         : `Each band has its own curve: above 150 Hz the bass loses ${loss} dB`;
     }
-    player?.port.postMessage({ curves: on ? tables : null, ...(sound && { bass: sound[bass] }) });
+    player?.port.postMessage({ curves: tables, ...(sound && { bass: sound[bass] }) });
     all('.templates button').forEach((b, i) => b.setAttribute('aria-pressed', `${on && i === curveOf(band).chosen}`));
     all('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', `${b.dataset.mode === mode}`));
     all('[data-bass]').forEach((b) => b.setAttribute('aria-pressed', `${b.dataset.bass === bass}`));
     all('.bands button').forEach((b, i) => {
       b.setAttribute('aria-pressed', `${i === band}`);
-      b.querySelector('path')!.setAttribute('d', on ? thumbnail(curveOf(i).points) : 'M2 4H58');
       const ms = results ? Math.round(results[i].milliseconds) : 0, state = b.querySelector('.band-state')!;
       state.textContent = !results ? '' : ms ? `${ms} ms red` : 'clear';
       state.classList.toggle('is-red', ms > 0);
     });
     placeHandles();
     draw();
+    drawBands();
   }
 
   function edited() {
@@ -229,7 +237,12 @@ export function mountDemo(root: HTMLElement) {
     playButton.setAttribute('aria-pressed', `${value}`);
     playButton.querySelector('span')!.textContent = value ? 'Stop' : 'Play';
     playButton.querySelector('path')!.setAttribute('d', value ? 'M4 4h12v12H4z' : 'M5 3l12 7-12 7z');
-    if (!value) { playhead = -1; draw(); }
+    if (!value) {
+      playhead = -1;
+      if (shapes) levels = spectrumOfBeat(shapes, bass, tables);
+      draw();
+      drawBands();
+    }
     player?.port.postMessage({ playing: value });
   }
 
@@ -245,7 +258,13 @@ export function mountDemo(root: HTMLElement) {
         await fresh.audioWorklet.addModule('/shop/subchain/player.worklet.js');
         sound = fresh.sampleRate === shapes.rate ? shapes : await load(fresh);
         player = new AudioWorkletNode(fresh, 'player', { numberOfInputs: 0, outputChannelCount: [2] });
-        player.port.onmessage = ({ data }) => { if (isPlaying) { playhead = (data - (fresh.outputLatency || 0) / beatSeconds % 1 + 1) % 1; requestAnimationFrame(draw); } };
+        player.port.onmessage = ({ data }) => {
+          if (!isPlaying || !shapes) return;
+          playhead = (data - (fresh.outputLatency || 0) / beatSeconds % 1 + 1) % 1;
+          const now = spectrumAt(shapes, bass, tables, playhead);
+          levels = levels ? settle(levels, now) : now;
+          requestAnimationFrame(() => { draw(); drawBands(); });
+        };
         player.connect(fresh.destination);
         player.port.postMessage({ kick: sound.kick, beat: sound.beat });
         update();
@@ -274,7 +293,7 @@ export function mountDemo(root: HTMLElement) {
     return b;
   };
   find('.bands').replaceChildren(...bands.map(({ name, range }, i) => button(
-    `<svg viewBox="0 0 60 28" aria-hidden="true"><path/></svg><span class="band-name">${name}</span><span class="band-range">${range}</span><span class="band-state"></span>`,
+    `<span class="band-name">${name}</span> <span class="sr-only">${range}</span> <span class="band-state"></span>`,
     () => { band = i; active = hot = -1; update(); })));
   find('.templates').replaceChildren(...templates.map((t, i) => {
     const b = button(`<svg viewBox="0 0 60 28" aria-hidden="true"><path d="${thumbnail(t.points)}"/></svg><span>${t.name}</span>`, () => {
@@ -290,7 +309,7 @@ export function mountDemo(root: HTMLElement) {
   update();
   const watcher = new ResizeObserver(resize);
   watcher.observe(stage);
-  document.fonts?.ready.then(draw);
+  document.fonts?.ready.then(() => { draw(); drawBands(); });
 
   readout.textContent = 'Loading the kick and the bass';
   playButton.disabled = true;

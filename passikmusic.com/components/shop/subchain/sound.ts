@@ -33,7 +33,7 @@ export const bands = [
   { name: 'Mid', range: '150\u00a0Hz to 2.5\u00a0kHz' },
   { name: 'High', range: 'above 2.5\u00a0kHz' },
 ];
-const splits = [150, 2500];
+export const splits = [150, 2500];
 
 // The twelve starting curves of the plugin: [position, volume, bend, S-shape].
 const shapes: [string, string, [number, number, number?, number?][]][] = [
