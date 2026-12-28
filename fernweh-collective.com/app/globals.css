@@ -66,6 +66,22 @@
   }
 }
 
+.field {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #8a7a5f;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-bone);
+}
+
+.field:hover {
+  border-color: var(--color-sand);
+}
+
 dialog.player {
   width: min(100vw - 2rem, 1400px, (100svh - 9rem) * 16 / 9);
   max-width: none;
