@@ -42,7 +42,7 @@ export const sets: NatureSet[] = [
 
 export const about = [
   "Fernweh is a series of DJ sets filmed outdoors: on glaciers, mountain passes and lake shores, most of them in Switzerland.",
-  "It began in December 2024 with deep house and melancholic dance music by Manaawa. Since episode 20, PASSIK plays the sets, and the sound has moved to trance and techno.",
+  "It began in December 2024 as a collaboration between Swiss DJ and producer Manaawa and HomeVisions Media, with deep house and melancholic dance music. Since episode 20, PASSIK plays the sets, and the sound has moved to trance and techno.",
 ];
 
 export const people = [
