@@ -14,8 +14,9 @@ export function mountDemo(root: HTMLElement) {
   const colours = { kick: '#ede6d9', bass: '#7FB2D6', line: '#B4DAF2', red: '#FF4B2B', grid: '#24211c', text: '#b8a584', glass: '#0b0a08' };
 
   // Every band has its own curve. With one band, the low curve moves the whole bass.
+  // It starts on the mids: small speakers hardly play the sub, so changing its curve there sounds like nothing.
   const curves = [0, 4, 6].map((i) => ({ points: structuredClone(templates[i].points), chosen: i }));
-  let band = 0, mode: Mode = 'three', bass: BassName = 'rolling', playhead = -1, active = -1, hot = -1;
+  let band = 1, mode: Mode = 'three', bass: BassName = 'rolling', playhead = -1, active = -1, hot = -1;
   let shapes: Sound | undefined, results: Collision[] | undefined, sound: Sound | undefined;
   let context: AudioContext | undefined, player: AudioWorkletNode | undefined, isPlaying = false, starting = false;
   const curveOf = (b: number) => curves[mode === 'one' ? 0 : b];
