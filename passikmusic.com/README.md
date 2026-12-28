@@ -28,7 +28,7 @@ Without the key the form shows an error with a mailto fallback.
 ## Shop
 `/shop` lists the products, `/shop/subchain` is the plugin page, then basket, order and download under `/shop/basket` and `/shop/order/<key>`.
 
-**The live site hides it.** There is no payment provider yet, so in a production build every shop page answers 404 and the menu has no Shop link. `npm run dev` shows it. To look at a production build: `NEXT_PUBLIC_SHOP_PREVIEW=1 npm run build && npm start`.
+**The live site does not sell yet.** There is no payment provider, so a production build shows the products as "Coming soon", and basket, orders and legal pages (`app/shop/(sales)`) answer 404. `npm run dev` shows everything. To look at a production build that sells: `NEXT_PUBLIC_SHOP_PREVIEW=1 npm run build && npm start`.
 
 - New product: an entry in `lib/shop.ts` (name, price, version, picture) and a page in `app/shop/<slug>/page.tsx`. List, basket and orders pick it up from there.
 - Price and currency: `lib/shop.ts`.

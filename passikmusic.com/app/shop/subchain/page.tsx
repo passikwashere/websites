@@ -5,7 +5,7 @@ import Reveal from "@/components/shop/Reveal";
 import Demo from "@/components/shop/subchain/Demo";
 import LoopChart from "@/components/shop/subchain/LoopChart";
 import Story from "@/components/shop/subchain/Story";
-import { findProduct, money } from "@/lib/shop";
+import { findProduct, money, shopOpen } from "@/lib/shop";
 import { socials } from "@/lib/site";
 
 const product = findProduct("subchain")!;
@@ -118,11 +118,11 @@ export default function Subchain() {
       </section>
 
       <section className="questions" id="questions">
-        <Reveal><h2>Before you buy</h2></Reveal>
+        <Reveal><h2>{shopOpen ? "Before you buy" : "Good to know"}</h2></Reveal>
   <div className="answers">
     <p><strong>Why not a normal sidechain compressor?</strong> It turns the whole bass down by the same amount. Here the sub can stay closed for half a beat while the mids open again after a sixteenth.</p>
     <p><strong>Does it have delay compensation?</strong> Yes. Subchain reports its delay and your DAW moves the other tracks to match. Song sync adds none, kick sidechain 12 ms, Linear phase 100 ms, Every kick 141 ms. If you use several, the times add up.</p>
-    <p><strong>Will macOS warn me?</strong> Yes. The installer is not notarised by Apple yet, so macOS stops it the first time. Click Done, open System Settings, Privacy &amp; Security, and choose Open Anyway next to the installer. Then restart your DAW.</p>
+    {shopOpen && <p><strong>Will macOS warn me?</strong> Yes. The installer is not notarised by Apple yet, so macOS stops it the first time. Click Done, open System Settings, Privacy &amp; Security, and choose Open Anyway next to the installer. Then restart your DAW.</p>}
     <p><strong>Is there a Windows version?</strong> No. Subchain runs on the Mac only.</p>
     <p><strong>Does it cope with changing bass notes?</strong> Each note may need its own phase. Fix phase tells you when one setting cannot fit and names the notes. Every kick then sets it anew each time, or you end the overlap with the curve and the question goes away.</p>
     <p><strong>My bass starts at a random phase. Does Fix phase help?</strong> No, and the plugin says so. Turn on phase retrigger in the synth (in Serum, RAND at 0) or use Every kick.</p>

@@ -3,8 +3,8 @@
 export const CURRENCY = "CHF";
 export const MAX_LICENCES = 10;
 
-// The shop has no payment provider yet, so the live site hides it.
-// To look at a production build: NEXT_PUBLIC_SHOP_PREVIEW=1 npm run build
+// Whether the shop sells. There is no payment provider yet, so the live site shows the products as "Coming soon"
+// and hides basket, orders and legal pages. To look at a production build that sells: NEXT_PUBLIC_SHOP_PREVIEW=1 npm run build
 export const shopOpen = process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOP_PREVIEW === "1";
 
 export interface Product {

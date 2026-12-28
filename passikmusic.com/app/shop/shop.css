@@ -57,6 +57,8 @@
 .product img { width: 100%; height: auto; transition: transform 0.9s var(--out); }
 .product-picture:hover img { transform: scale(1.012); }
 .product-text { display: grid; gap: 1.1rem; justify-items: start; }
+.buy-row:has(.soon) { align-items: baseline; }
+.soon { font-size: 1.35rem; font-weight: 700; line-height: 1.2; }
 .product-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; }
 .product-actions .buy { min-width: 11rem; }
 .more { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }

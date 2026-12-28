@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { addToBasket, useBasket } from "@/lib/basket";
+import { shopOpen } from "@/lib/shop";
 
 interface Props {
   slug: string;
@@ -23,6 +24,8 @@ export default function AddToBasket({ slug, name, stay }: Props) {
   useEffect(() => {
     if (added && inBasket) open.current?.focus();
   }, [added, inBasket]);
+
+  if (!shopOpen) return <p className="soon">Coming soon</p>;
 
   return (
     <>

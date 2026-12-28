@@ -11,13 +11,13 @@ const links = [
   { href: "/#sets", label: "Sets" },
   { href: "/#about", label: "About" },
   { href: "/#gallery", label: "Gallery" },
-  ...(shopOpen ? [{ href: "/shop", label: "Shop" }] : []),
+  { href: "/shop", label: "Shop" },
 ];
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const inShop = usePathname().startsWith("/shop");
+  const showBasket = usePathname().startsWith("/shop") && shopOpen;
   const { count } = useBasket();
 
   useEffect(() => {
@@ -57,7 +57,7 @@ export default function Navigation() {
                 {l.label}
               </Link>
             ))}
-            {inShop && (
+            {showBasket && (
               <Link
                 href="/shop/basket"
                 className="text-[11px] tracking-[0.3em] uppercase text-bone/55 hover:text-bone transition-colors duration-500"
@@ -73,7 +73,7 @@ export default function Navigation() {
             </Link>
           </div>
 
-          {inShop && (
+          {showBasket && (
             <Link href="/shop/basket" className="md:hidden ml-auto mr-2 h-11 px-3 inline-flex items-center text-sm text-bone">
               Basket{count > 0 && ` (${count})`}
             </Link>
