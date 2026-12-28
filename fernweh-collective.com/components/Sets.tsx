@@ -3,8 +3,7 @@ import { PASSIK_FROM, YOUTUBE_URL, sets, type NatureSet } from "@/lib/site";
 
 const month = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" });
 
-const placeAndDate = (set: NatureSet) =>
-  [set.country, month.format(new Date(`${set.released}-01`))].filter(Boolean).join(", ");
+const releaseDate = (set: NatureSet) => month.format(new Date(`${set.released}-01`));
 
 function Still({ set, sizes, className }: { set: NatureSet; sizes: string; className?: string }) {
   const frame = set.frame ?? 2;
@@ -48,7 +47,7 @@ export default function Sets() {
                 <span className="display block text-2xl decoration-2 underline-offset-8 group-hover:underline lg:text-4xl">
                   E{set.ep} {set.location}
                 </span>
-                <span className="mt-2 block text-tan">{placeAndDate(set)}</span>
+                <span className="mt-2 block text-tan">{releaseDate(set)}</span>
                 <span className="block">Tracks by {set.artists}</span>
               </span>
             </PlayButton>
@@ -73,7 +72,7 @@ export default function Sets() {
                   <span className="display block text-[0.95rem] decoration-2 underline-offset-8 [overflow-wrap:anywhere] group-hover:underline md:text-3xl">
                     <span className="text-tan">E{set.ep}</span> {set.location}
                   </span>
-                  <span className="mt-1 block text-sm text-tan md:mt-2 md:text-base">{placeAndDate(set)}</span>
+                  <span className="mt-1 block text-sm text-tan md:mt-2 md:text-base">{releaseDate(set)}</span>
                 </span>
                 <span className="hidden md:block">Tracks by {set.artists}</span>
               </PlayButton>

@@ -42,8 +42,8 @@ export default function Header() {
       </h1>
       <div className="relative min-h-[320px] flex-1">
         <Image
-          src="/images/moiry.jpg"
-          alt="PASSIK playing a DJ set by a turquoise lake below the Moiry Glacier"
+          src="/images/hero.jpg"
+          alt="PASSIK playing a DJ set by a turquoise lake below a glacier in the Swiss Alps"
           fill
           preload
           fetchPriority="high"

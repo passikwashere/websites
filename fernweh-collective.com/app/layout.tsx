@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Fernweh Collective",
     type: "website",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "PASSIK playing a DJ set by a lake below the Moiry Glacier" }],
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "PASSIK playing a DJ set by a lake below a glacier in the Swiss Alps" }],
   },
   twitter: { card: "summary_large_image" },
 };
